@@ -38,6 +38,14 @@ const card = r => `<article class="room"><img src="${esc(r.photo)}" alt="">
 const field = (label, name, value = "", type = "text") =>
   `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" required></label>`;
 
+const stat = (n, label) => `<div class="box stat"><b>${n}</b><span>${label}</span></div>`;
+const auth = (type, title, button, fields, link) => `<section class="auth"><div class="side"><h2>Алтын Кілт</h2><p>Брондарыңызды бір жерден басқарыңыз.</p></div>
+  <form data-do="${type}" class="box"><h2>${title}</h2>${fields}<button>${button}</button><p>${link}</p></form></section>`;
+const amenities = r => ["Тегін Wi-Fi", "Таңғы ас", "Кондиционер", "Теледидар", "Жуынатын бөлме", "Фен",
+  ...(r.price > 20000 ? ["Шағын тоңазытқыш", "Жұмыс үстелі"] : []), ...(r.price > 25000 ? ["Қонақ бөлмесі", "Халат пен тәпішке", "Кофе машинасы"] : [])];
+const faq = (q, answer) => `<details class="box"><summary>${q}</summary><p>${answer}</p></details>`;
+let typeFilter = "";
+
 const roomForm = r => `<form data-do="room" data-id="${r.number ?? ""}" class="box">
   <h3>${r.number ? "Бөлме " + r.number : "Жаңа бөлме"}</h3>
   ${field("Нөмірі", "number", r.number, "number")}${field("Түрі", "type", r.type)}
@@ -55,8 +63,12 @@ const pages = {
     <div class="grid"><div class="box"><h3>Таңғы ас</h3><p>Күн сайын 07:00–11:00.</p></div>
     <div class="box"><h3>Орналасу уақыты</h3><p>Келу 14:00-ден, кету 12:00-ге дейін.</p></div>
     <div class="box"><h3>Қызметтер</h3><p>Тегін Wi-Fi, тұрақ, бөлмеге қызмет көрсету.</p></div></div>
+    <div class="grid">${stat(state.rooms.length, "бөлме")}${stat(state.rooms.filter(r => r.status === "free").length, "қазір бос")}${stat("24/7", "тіркеу үстелі")}</div>
+    <h2>Демалысыңызға бәрі дайын</h2><div class="grid">${[["Мейрамхана", "Қазақ және еуропа асханасы, 07:00–23:00.", "1517248135467-4c7edcad34c4"], ["Спа және демалыс", "Сауна мен массаж, алдын ала жазылу арқылы.", "1540555700478-4be289fbecef"], ["Конференц-зал", "30 адамға дейін, проектор және Wi-Fi.", "1497366216548-37526070297c"]].map(([t, d, p]) => `<div class="room"><img src="${img(p)}" alt=""><h3>${t}</h3><p>${d}</p></div>`).join("")}</div>
+    <h2>Жиі қойылатын сұрақтар</h2>${faq("Қашан келуге болады?", "Келу 14:00-ден, кету 12:00-ге дейін.")}${faq("Бронды қалай тоқтатамын?", "Жеке кабинетте «Бас тарту» батырмасын басыңыз.")}${faq("Таңғы ас бағаға кіре ме?", "Иә, барлық бөлмеде кіреді.")}
     <h2>Бөлмелеріміз</h2><div class="grid">${state.rooms.slice(0, 3).map(card).join("")}</div></section>`,
-  rooms: () => `<section class="wrap"><h2>Бөлмелер</h2><div class="grid">${state.rooms.map(card).join("")}</div></section>`,
+  rooms: () => `<section class="wrap"><h2>Бөлмелер</h2><p class="tabs">${["", ...new Set(state.rooms.map(r => r.type))].map(t => `<button data-type="${esc(t)}" class="${t === typeFilter ? "on" : ""}">${esc(t || "Барлығы")}</button>`).join("")}</p>
+    <div class="grid">${state.rooms.filter(r => !typeFilter || r.type === typeFilter).map(card).join("")}</div></section>`,
   room: n => {
     const r = state.rooms.find(x => x.number === n);
     if (!r) return pages.rooms();
@@ -64,16 +76,26 @@ const pages = {
       : me ? `<form data-do="book" data-id="${n}">${field("Түн саны", "nights", 1, "number")}<button>Брондау</button></form>`
       : `<a class="btn" href="#login">Брондау үшін кіріңіз</a>`;
     return `<section class="wrap detail"><img src="${esc(r.photo)}" alt=""><h2>${esc(r.type)} ${n}</h2>
-      <p>${esc(r.desc)}</p><p>${r.area} м², ${r.guests} қонаққа дейін, ${r.price} ₸ / түн</p>${action}</section>`;
+      <p>${esc(r.desc)}</p><p>${r.area} м², ${r.guests} қонаққа дейін, ${r.price} ₸ / түн</p>
+      <div class="grid">${stat(r.area + " м²", "ауданы")}${stat(r.guests, "қонақ")}${stat(r.price > 25000 ? "King" : "Queen", "төсек")}</div>
+      <h3>Бөлмеде бар</h3><ul class="chips">${amenities(r).map(x => `<li>${x}</li>`).join("")}</ul>
+      <h3>Ережелер</h3><p>Келу 14:00-ден, кету 12:00-ге дейін. Бөлмеде темекі шегуге болмайды.</p>${action}
+      <h3>Басқа бөлмелер</h3><div class="grid">${state.rooms.filter(x => x.number !== n).slice(0, 3).map(card).join("")}</div></section>`;
   },
-  login: () => `<section class="wrap grid">
-    <form data-do="login" class="box"><h2>Кіру</h2>${field("Email", "email", "", "email")}${field("Құпиясөз", "password", "", "password")}<button>Кіру</button></form>
-    <form data-do="register" class="box"><h2>Тіркелу</h2>${field("Атыңыз", "name")}${field("Email", "email", "", "email")}${field("Құпиясөз (сынақ үшін)", "password", "", "password")}<button>Тіркелу</button></form></section>`,
+  login: () => auth("login", "Қош келдіңіз", "Кіру", field("Email", "email", "", "email") + field("Құпиясөз", "password", "", "password"),
+    'Аккаунт жоқ па? <a href="#register">Тіркелу</a>'),
+  register: () => auth("register", "Аккаунт ашу", "Тіркелу", field("Атыңыз", "name") + field("Email", "email", "", "email") + field("Құпиясөз (сынақ үшін)", "password", "", "password"),
+    'Тіркелгенсіз бе? <a href="#login">Кіру</a>'),
   account: () => {
     if (!me) return pages.login();
+    const user = users.find(u => u.email === me.email) || {};
     const mine = state.rooms.filter(r => r.status === "busy" && r.owner === me.email);
-    return `<section class="wrap"><h2>${esc(me.name)}</h2><h3>Менің брондарым</h3>
-      ${mine.map(r => `<div class="box">${esc(r.type)} ${r.number}, ${r.nights} түн, ${r.price * r.nights} ₸ <button data-out="${r.number}">Бас тарту</button></div>`).join("") || "<p>Әзірге брон жоқ.</p>"}</section>`;
+    const list = user.bookings || [];
+    return `<section class="wrap"><h2>Сәлеметсіз бе, ${esc(me.name)}</h2><p>${esc(me.email)}</p>
+      <div class="grid">${stat(mine.length, "белсенді брон")}${stat(list.length, "барлық брон")}${stat(list.reduce((s, b) => s + b.total, 0) + " ₸", "жалпы сома")}</div>
+      <h3>Белсенді брондар</h3><div class="grid">${mine.map(r => `<div class="room"><img src="${esc(r.photo)}" alt=""><h3>${esc(r.type)} ${r.number}</h3><p>${r.nights} түн, ${r.price * r.nights} ₸</p><p>Келу 14:00, кету 12:00</p><button data-out="${r.number}">Бас тарту</button></div>`).join("") || '<p>Әзірге брон жоқ. <a href="#rooms">Бөлме таңдау</a></p>'}</div>
+      <h3>Брондар тарихы</h3><table><tr><th>Күні</th><th>Бөлме</th><th>Түн</th><th>Сома</th></tr>${list.map(b => `<tr><td>${b.date}</td><td>${b.number}</td><td>${b.nights}</td><td>${b.total} ₸</td></tr>`).join("")}</table>
+      <form data-do="profile" class="box narrow"><h3>Профиль</h3>${field("Атыңыз", "name", me.name)}<button>Сақтау</button></form></section>`;
   },
   admin: () => {
     if (!me?.admin) return pages.login();
@@ -89,10 +111,10 @@ const pages = {
 function render() {
   const [page, id] = (location.hash.slice(1) || "home").split("-");
   $("#menu").innerHTML = `<a href="#home">Басты бет</a><a href="#rooms">Бөлмелер</a>` +
-    (!me ? `<a href="#login">Кіру</a>` : `${me.admin ? '<a href="#admin">Админ</a>' : '<a href="#account">Кабинет</a>'}<a href="#" id="exit">Шығу</a>`);
+    (!me ? `<a href="#login">Кіру</a><a href="#register">Тіркелу</a>` : `${me.admin ? '<a href="#admin">Админ</a>' : '<a href="#account">Кабинет</a>'}<a href="#" id="exit">Шығу</a>`);
   $("#message").textContent = notice;
   $("#app").innerHTML = (pages[page] || pages.home)(Number(id));
-  $("#contacts").textContent = state.info.contacts;
+  $("#contacts").innerHTML = `<h3>Алтын Кілт</h3><p>${esc(state.info.contacts)}</p><p><a href="#rooms">Бөлмелер</a> <a href="#login">Жеке кабинет</a></p><p>Оқу жобасы</p>`;
 }
 function done(text) { notice = text; save(); render(); }
 
@@ -119,8 +141,18 @@ document.addEventListener("submit", async e => {
     done("Қош келдіңіз");
   } else if (type === "book") {
     const error = checkIn(state, id, me.name, Number(d.nights));
-    if (!error) state.rooms.find(r => r.number === id).owner = me.email;
+    if (!error) {
+      const room = state.rooms.find(r => r.number === id);
+      room.owner = me.email;
+      const user = users.find(u => u.email === me.email);
+      if (user) (user.bookings ??= []).unshift({ number: id, nights: room.nights, total: room.price * room.nights, date: new Date().toLocaleDateString("ru-RU") });
+    }
     done(error || "Бөлме брондалды");
+  } else if (type === "profile" && me) {
+    me.name = d.name;
+    const user = users.find(u => u.email === me.email);
+    if (user) user.name = d.name;
+    done("Профиль сақталды");
   } else if (type === "info" && me?.admin) {
     state.info = d;
     done("Мәтін сақталды");
@@ -138,6 +170,7 @@ document.addEventListener("submit", async e => {
 
 document.addEventListener("click", e => {
   const t = e.target;
+  if (t.dataset.type !== undefined) { typeFilter = t.dataset.type; render(); }
   if (t.id === "exit") { e.preventDefault(); me = null; location.hash = "home"; done(""); }
   if (t.dataset.out) done(checkOut(state, Number(t.dataset.out)) || "Бөлме босатылды");
   if (t.dataset.del) { state.rooms = state.rooms.filter(r => r.number !== Number(t.dataset.del)); done("Бөлме жойылды"); }
