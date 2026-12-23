@@ -1,3 +1,3 @@
 function canCheckIn(room) {
-  return room !== undefined;
+  return room !== undefined && room.status === "free";
 }
