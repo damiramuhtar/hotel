@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Алтын Кілт қонақүйі</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Noto+Serif:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Алтын Кілт</h1>
+  <p>Қонақүй бөлмелерін басқару</p>
+  <div id="stats"></div>
+</header>
+<main>
+  <nav>
+    <button data-filter="all" class="active">Барлық бөлме</button>
+    <button data-filter="free">Бос</button>
+    <button data-filter="busy">Бос емес</button>
+    <button id="reset">Бастапқы күйге қайтару</button>
+  </nav>
+  <p id="message" role="status"></p>
+  <section id="rooms"></section>
+  <h2>Операциялар тарихы</h2>
+  <ul id="history"></ul>
+</main>
+<dialog id="dialog">
+  <form method="dialog" id="form">
+    <h2 id="dialogTitle"></h2>
+    <label>Қонақтың аты <input id="guest" maxlength="40" required></label>
+    <label>Түн саны <input id="nights" type="number" min="1" max="30" value="1" required></label>
+    <button value="ok">Орналастыру</button>
+    <button value="cancel" formnovalidate>Болдырмау</button>
+  </form>
+</dialog>
+<script src="js/rooms.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/checkin.js"></script>
+<script src="js/checkout.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
