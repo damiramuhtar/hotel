@@ -1,3 +1,3 @@
-﻿function canCheckIn(room) {
-  return true;
+function canCheckIn(room) {
+  return room !== undefined;
 }
