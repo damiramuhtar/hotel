@@ -20,7 +20,7 @@ function render() {
     .filter(r => filter === "all" || r.status === filter)
     .map(room => {
       const card = el("article", "");
-      card.className = `room ${room.status}`;
+      card.className = `room ${room.status}`; card.dataset.type = room.type;
       const isBusy = room.status === "busy";
       const button = el("button", isBusy ? "Шығару" : "Орналастыру");
       button.onclick = () => isBusy ? leave(room.number) : openDialog(room.number);

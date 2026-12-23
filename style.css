@@ -1,21 +1,32 @@
-:root{--ink:#16302b;--brass:#b8893b;--stone:#eef0ec;--white:#fff;--red:#8c3b32}
+:root{--ink:#1d2421;--gold:#a8854f;--paper:#f7f5f0}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Noto Sans",sans-serif;background:var(--stone);color:var(--ink)}
-header{background:var(--ink);color:var(--white);padding:32px max(20px,calc((100% - 960px)/2));border-bottom:6px solid var(--brass)}
-h1,h2,h3{font-family:"Noto Serif",serif;margin:0 0 8px}
-h1{font-size:2.6rem}
-#stats{display:flex;gap:24px;flex-wrap:wrap}
-main{max-width:1000px;margin:auto;padding:24px 20px}
-nav{display:flex;gap:8px;flex-wrap:wrap}
-button{font:inherit;padding:8px 14px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
-button.active,.room button,dialog button[value=ok]{background:var(--ink);color:var(--white)}
-#reset{margin-left:auto}
-#message{min-height:1.5em;font-weight:600}
-#rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:32px}
-.room{background:var(--white);padding:20px;border-radius:90px 90px 8px 8px;text-align:center;border-top:8px solid var(--brass)}
-.room.busy{border-top-color:var(--red)}
-.room h3{font-size:2.2rem}
-.room p{margin:6px 0}
-input{display:block;width:100%;padding:8px;margin:4px 0 14px;font:inherit}
-dialog{border:0;border-radius:8px;padding:24px;width:min(360px,92vw)}
-dialog::backdrop{background:rgba(22,48,43,.6)}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans",sans-serif;font-weight:300;background:var(--paper);color:var(--ink)}
+h1,h2,h3,strong{font-family:"Cormorant Garamond",serif;font-weight:500}
+header{min-height:92vh;display:flex;flex-direction:column;color:#fff;background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.45)),url("https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1920") center/cover,#33423c}
+.top{display:flex;justify-content:space-between;align-items:center;padding:24px 5vw;border-bottom:1px solid rgba(255,255,255,.35)}
+.top strong{font-size:1.8rem}
+header a{color:#fff;text-decoration:none}
+.hero{margin:auto;text-align:center;padding:40px 20px}
+h1{font-size:clamp(2.8rem,7vw,5.5rem);margin:0;line-height:1.05}
+.hero a{display:inline-block;margin-top:24px;padding:14px 44px;border:1px solid #fff}
+.hero a:hover{background:#fff;color:var(--ink)}
+main{max-width:1140px;margin:auto;padding:72px 20px}
+h2{font-size:2.6rem;text-align:center;margin:0 0 12px}
+#stats,nav{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
+nav{gap:8px;margin-top:24px}
+button{font:inherit;padding:10px 20px;border:1px solid var(--gold);background:none;color:var(--ink);cursor:pointer}
+button.active,.room button,dialog button[value=ok]{background:var(--ink);border-color:var(--ink);color:#fff}
+#message{text-align:center;min-height:1.5em;font-weight:600}
+#rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:40px 28px;margin-bottom:72px}
+.room{background:#fff;text-align:center;padding-bottom:24px}
+.room::before{content:"";display:block;height:240px;background:url("https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800") center/cover,#c9c2b4}
+.room[data-type="Жайлы"]::before{background-image:url("https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800")}
+.room[data-type="Люкс"]::before,.room[data-type="Отбасылық"]::before{background-image:url("https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800")}
+.room h3{font-size:2rem;margin:16px 0 0}
+.room.busy::before{filter:grayscale(1)}
+#history{max-width:600px;margin:auto}
+footer{background:var(--ink);color:#fff;text-align:center;padding:32px}
+input{display:block;width:100%;padding:10px;margin:4px 0 16px;font:inherit}
+dialog{border:0;padding:32px;width:min(380px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
